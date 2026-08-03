@@ -38,21 +38,23 @@ const catName = (id: string) => {
     </div>
     <div class="preview" data-preview></div><div class="error" data-error></div>
     <div class="options">
-      <fieldset>
+      <fieldset class="scope-fieldset">
         <legend class="legend">Scope</legend><label
           ><input type="radio" name="scope" value="host" checked />
           {m.host}</label
         ><label><input type="radio" name="scope" value="root" /> {m.root}</label
         >
-      </fieldset><label
-        >{m.engine}<select data-engine
+      </fieldset><label class="engine-field"
+        ><span class="legend">{m.engine}</span><select data-engine
           ><option value="google">Google</option><option value="bing"
             >Bing</option
           ><option value="duckduckgo">DuckDuckGo</option></select
         ></label
-      ><label><input type="checkbox" data-consent /> {m.consent}</label>
+      ><label class="consent-field"
+        ><input type="checkbox" data-consent /><span>{m.consent}</span></label
+      >
     </div>
-    <div>
+    <div class="recent-row">
       <strong>{m.recent}:</strong>
       <span data-recents>—</span>
       <button class="btn" type="button" data-clear-history
@@ -75,7 +77,7 @@ const catName = (id: string) => {
         }
       </div>
     </aside>
-    <div>
+    <div class="workspace-content">
       <div class="filters">
         <label class="field"
           ><span class="legend">{m.searchDorks}</span><input
@@ -92,7 +94,7 @@ const catName = (id: string) => {
             ></select
           ></label
         >
-      </div><p>
+      </div><p class="result-summary">
         <strong data-count>{dorks.length}</strong>
         {m.result}. {m.safety}
       </p>

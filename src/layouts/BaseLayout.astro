@@ -80,7 +80,16 @@ const desc = description ?? m.description;
       <div class="container nav">
         <a class="brand" href={withBase(routes[locale].home)}
           ><img src={withBase('/favicon.svg')} alt="" /><span>KageDork</span></a
-        ><nav aria-label={m.menu}>
+        ><button
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="primary-navigation"
+          data-menu-toggle
+        >
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span
+            aria-hidden="true"></span><span class="sr-only">{m.menu}</span>
+        </button><nav id="primary-navigation" aria-label={m.menu} data-menu>
           <a href={withBase(routes[locale].home)}>{m.title}</a><a
             href={withBase(routes[locale].guide)}>{m.guide}</a
           ><a href={withBase(routes[locale].acceptable)}>{m.policy}</a><a
@@ -147,6 +156,30 @@ const desc = description ?? m.description;
         ?.addEventListener('click', () =>
           document.querySelector('[data-notice]')?.remove(),
         );
+      const toggle =
+        document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const menu = document.querySelector<HTMLElement>('[data-menu]');
+      const closeMenu = () => {
+        toggle?.setAttribute('aria-expanded', 'false');
+        menu?.removeAttribute('data-open');
+      };
+      toggle?.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!open));
+        menu?.toggleAttribute('data-open', !open);
+      });
+      menu
+        ?.querySelectorAll('a')
+        .forEach((link) => link.addEventListener('click', closeMenu));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          closeMenu();
+          toggle?.focus();
+        }
+      });
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 860) closeMenu();
+      });
     </script></body
   >
 </html>
