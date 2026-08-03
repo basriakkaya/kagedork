@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://basriakkaya.github.io/kagedork/sitemap-index.xml

@@ -1,0 +1,152 @@
+---
+import '../styles/global.css';
+import { siteConfig, type Locale } from '../config/site';
+import { locales } from '../i18n/config';
+import { messages } from '../i18n/messages';
+import { routes, withBase, type PageId } from '../lib/routes';
+interface Props {
+  locale: Locale;
+  page: PageId;
+  title?: string;
+  description?: string;
+}
+const { locale, page, title, description } = Astro.props;
+const m = messages[locale];
+const canonical = new URL(
+  withBase(routes[locale][page]),
+  'https://basriakkaya.github.io',
+);
+const alternates = siteConfig.locales.map((code) => ({
+  code,
+  url: new URL(withBase(routes[code][page]), 'https://basriakkaya.github.io'),
+}));
+const pageTitle = title
+  ? `${title} — ${siteConfig.name}`
+  : `${siteConfig.name} — ${m.title}`;
+const desc = description ?? m.description;
+---
+
+<!doctype html>
+<html lang={locales[locale].htmlLang}>
+  <head
+    ><meta charset="UTF-8" /><meta
+      name="viewport"
+      content="width=device-width"
+    /><title>{pageTitle}</title><meta name="description" content={desc} /><meta
+      name="robots"
+      content="index,follow"
+    /><meta name="theme-color" content="#070a0d" /><link
+      rel="canonical"
+      href={canonical}
+    />{
+      alternates.map((x) => (
+        <link rel="alternate" hreflang={x.code} href={x.url} />
+      ))
+    }<link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL(withBase(routes.tr[page]), 'https://basriakkaya.github.io')}
+    /><meta property="og:type" content="website" /><meta
+      property="og:title"
+      content={pageTitle}
+    /><meta property="og:description" content={desc} /><meta
+      property="og:url"
+      content={canonical}
+    /><meta
+      property="og:image"
+      content="https://basriakkaya.github.io/kagedork/og/home.svg"
+    /><meta name="twitter:card" content="summary_large_image" /><link
+      rel="icon"
+      href={withBase('/favicon.svg')}
+    /><link rel="manifest" href={withBase('/site.webmanifest')} /><script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': page === 'home' ? 'WebApplication' : 'WebPage',
+        name: siteConfig.name,
+        url: canonical.toString(),
+        description: desc,
+        applicationCategory: 'SecurityApplication',
+        operatingSystem: 'Web',
+      })}
+    /></head
+  ><body
+    ><a class="skip" href="#main">{m.skip}</a><div class="notice" data-notice>
+      {m.notice}
+      <button class="btn" type="button" data-dismiss aria-label={m.close}
+        >×</button
+      >
+    </div><header>
+      <div class="container nav">
+        <a class="brand" href={withBase(routes[locale].home)}
+          ><img src={withBase('/favicon.svg')} alt="" /><span>KageDork</span></a
+        ><nav aria-label={m.menu}>
+          <a href={withBase(routes[locale].home)}>{m.title}</a><a
+            href={withBase(routes[locale].guide)}>{m.guide}</a
+          ><a href={withBase(routes[locale].acceptable)}>{m.policy}</a><a
+            class="github-link"
+            href={siteConfig.repository}
+            target="_blank"
+            rel="noopener noreferrer">GitHub</a
+          ><div class="locale" aria-label="Language">
+            {
+              siteConfig.locales.map((code) => (
+                <a
+                  href={withBase(routes[code][page])}
+                  lang={code}
+                  aria-current={code === locale ? 'page' : undefined}
+                >
+                  {code.toUpperCase()}
+                </a>
+              ))
+            }
+          </div>
+        </nav>
+      </div>
+    </header><main id="main"><slot /></main><footer>
+      <div class="container footer-grid">
+        <div>
+          <a class="brand" href={withBase(routes[locale].home)}>KageDork</a><p>
+            {m.description}
+          </p><p>© {new Date().getFullYear()} KageDork. {m.developed}</p>
+        </div><div class="footer-links">
+          <strong>KageDork</strong><a href={withBase(routes[locale].guide)}
+            >{m.guide}</a
+          ><a href={withBase(routes[locale].about)}>{m.about}</a><a
+            href={withBase(routes[locale].acceptable)}>{m.policy}</a
+          ><a href={withBase(routes[locale].privacy)}>{m.privacy}</a><a
+            href={withBase(routes[locale].disclaimer)}>{m.disclaimer}</a
+          >
+        </div><div class="footer-links">
+          <strong>{siteConfig.owner}</strong><a
+            href={siteConfig.website}
+            target="_blank"
+            rel="noopener noreferrer">Website</a
+          ><a
+            href={siteConfig.linkedin}
+            target="_blank"
+            rel="noopener noreferrer">LinkedIn</a
+          ><a href={siteConfig.github} target="_blank" rel="noopener noreferrer"
+            >GitHub</a
+          ><a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a><a
+            href={siteConfig.repository + '/blob/main/LICENSE'}
+            target="_blank"
+            rel="noopener noreferrer">MIT License</a
+          >
+        </div>
+      </div>
+    </footer><div
+      class="status container"
+      role="status"
+      aria-live="polite"
+      data-live
+    >
+    </div><script>
+      document
+        .querySelector('[data-dismiss]')
+        ?.addEventListener('click', () =>
+          document.querySelector('[data-notice]')?.remove(),
+        );
+    </script></body
+  >
+</html>

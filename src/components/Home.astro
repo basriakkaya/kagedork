@@ -1,0 +1,377 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Locale } from '../config/site';
+import { messages } from '../i18n/messages';
+import { categories, dorks } from '../data/dorks';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages[locale];
+const catName = (id: string) => {
+  const c = categories.find((x) => x[0] === id);
+  return c?.[locale === 'en' ? 1 : locale === 'tr' ? 2 : 3] ?? id;
+};
+---
+
+<BaseLayout locale={locale} page="home">
+  <section class="hero container">
+    <div class="eyebrow">LOCAL-FIRST · STATIC · NO TRACKING</div><h1>
+      {m.hero}
+    </h1><p>{m.heroText}</p>
+  </section>
+  <section class="container panel" aria-labelledby="domain-title">
+    <h2 id="domain-title">{m.domain}</h2>
+    <div class="domain-row">
+      <div class="field">
+        <label for="domain">{m.domain}</label><input
+          id="domain"
+          data-domain
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={m.placeholder}
+        />
+      </div><button class="btn" type="button" data-paste>{m.paste}</button
+      ><button class="btn" type="button" data-clear>{m.clear}</button>
+    </div>
+    <div class="preview" data-preview></div><div class="error" data-error></div>
+    <div class="options">
+      <fieldset>
+        <legend class="legend">Scope</legend><label
+          ><input type="radio" name="scope" value="host" checked />
+          {m.host}</label
+        ><label><input type="radio" name="scope" value="root" /> {m.root}</label
+        >
+      </fieldset><label
+        >{m.engine}<select data-engine
+          ><option value="google">Google</option><option value="bing"
+            >Bing</option
+          ><option value="duckduckgo">DuckDuckGo</option></select
+        ></label
+      ><label><input type="checkbox" data-consent /> {m.consent}</label>
+    </div>
+    <div>
+      <strong>{m.recent}:</strong>
+      <span data-recents>—</span>
+      <button class="btn" type="button" data-clear-history
+        >{m.clearHistory}</button
+      >
+    </div>
+  </section>
+  <section class="container workspace">
+    <aside class="sidebar">
+      <h2>{m.categories}</h2><div class="chips">
+        <button class="chip active" data-category="all"
+          >{m.all} ({dorks.length})</button
+        >{
+          categories.map((c) => (
+            <button class="chip" data-category={c[0]}>
+              {catName(c[0])} (
+              {dorks.filter((d) => d.categoryId === c[0]).length})
+            </button>
+          ))
+        }
+      </div>
+    </aside>
+    <div>
+      <div class="filters">
+        <label class="field"
+          ><span class="legend">{m.searchDorks}</span><input
+            type="search"
+            data-filter
+            autocomplete="off"
+          /></label
+        ><label class="field"
+          ><span class="legend">Risk</span><select data-risk
+            ><option value="all">{m.all}</option><option value="informational"
+              >Informational</option
+            ><option value="caution">Caution</option><option value="sensitive"
+              >Sensitive</option
+            ></select
+          ></label
+        >
+      </div><p>
+        <strong data-count>{dorks.length}</strong>
+        {m.result}. {m.safety}
+      </p>
+      <div class="dork-grid">
+        {
+          dorks.map((d) => (
+            <article
+              class="card"
+              data-card
+              data-category={d.categoryId}
+              data-search={`${d.id} ${d.title} ${d.tags.join(' ')} ${catName(d.categoryId)}`.toLocaleLowerCase(
+                locale,
+              )}
+              data-risk={d.riskLevel}
+              data-id={d.id}
+              data-template={d.template}
+              data-engines={d.engines.join(',')}
+            >
+              <>
+                <div class="meta">
+                  <>
+                    <span class="badge">{catName(d.categoryId)}</span>
+                    <span class={`badge ${d.riskLevel}`}>{d.riskLevel}</span>
+                    <span class="badge">{d.engines.join(' · ')}</span>
+                  </>
+                </div>
+                <h3>{d.title}</h3>
+                <p>
+                  {locale === 'tr'
+                    ? 'İndekslenmiş adayları dikkatli manuel inceleme için listeler.'
+                    : locale === 'mk'
+                      ? 'Ги прикажува индексираните кандидати за внимателен рачен преглед.'
+                      : d.description}
+                </p>
+                <code class="query" data-query>
+                  {d.template
+                    .replaceAll('{domain}', 'example.com')
+                    .replaceAll('{host}', 'example.com')
+                    .replaceAll('{rootDomain}', 'example.com')
+                    .replaceAll('{year}', String(new Date().getFullYear()))
+                    .replaceAll('{keyword}', 'keyword')}
+                </code>
+                <div class="actions">
+                  <>
+                    <button class="btn" type="button" data-copy>
+                      {m.copy}
+                    </button>
+                    <button
+                      class="btn primary"
+                      type="button"
+                      data-open
+                      disabled
+                    >
+                      {m.open}
+                    </button>
+                    <button
+                      class="btn"
+                      type="button"
+                      data-favorite
+                      aria-pressed="false"
+                    >
+                      ☆ {m.favorite}
+                    </button>
+                  </>
+                </div>
+                <details>
+                  <p>
+                    <strong>{m.usage}:</strong>{' '}
+                    {locale === 'tr'
+                      ? 'Yalnızca açıkça yetkilendirilmiş kapsamda kullanın. Sonuç, zafiyet kanıtı değildir.'
+                      : locale === 'mk'
+                        ? 'Користете само во изречно овластен опсег. Резултатот не е доказ за ранливост.'
+                        : d.usage}
+                  </p>
+                  {d.categoryId === 'ear' && (
+                    <p>
+                      {locale === 'tr'
+                        ? 'Bu sorgu bir EAR zafiyetini kanıtlamaz; yalnızca yetkili manuel inceleme için adayları listeler.'
+                        : locale === 'mk'
+                          ? 'Ова пребарување не докажува EAR ранливост; само наведува кандидати за овластен рачен преглед.'
+                          : 'This query does not prove an EAR vulnerability; it only lists candidates for authorized manual review.'}
+                    </p>
+                  )}
+                </details>
+              </>
+            </article>
+          ))
+        }
+      </div><p data-empty hidden>{m.noResults}</p>
+    </div>
+  </section>
+  <script>
+    import { normalizeDomain } from '../lib/domain';
+    import { searchEngines } from '../lib/search-engines';
+    import { messages } from '../i18n/messages';
+    const locale = document.documentElement.lang as 'tr' | 'en' | 'mk';
+    const m = messages[locale];
+    const input = document.querySelector<HTMLInputElement>('[data-domain]')!;
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+    const live = document.querySelector<HTMLElement>('[data-live]')!;
+    let parsed = normalizeDomain('');
+    const key = 'kagedork:v1';
+    const defaults = {
+      version: 1,
+      favoriteDorkIds: [] as string[],
+      recentDomains: [] as string[],
+      acceptedUsagePolicy: false,
+      preferredLocale: locale,
+      preferredEngine: 'google',
+    };
+    let state = defaults;
+    try {
+      state = { ...defaults, ...JSON.parse(localStorage.getItem(key) || '{}') };
+    } catch {
+      state = defaults;
+    }
+    const save = () => localStorage.setItem(key, JSON.stringify(state));
+    const selectedScope = () =>
+      document.querySelector<HTMLInputElement>('input[name=scope]:checked')
+        ?.value || 'host';
+    const render = () => {
+      parsed = normalizeDomain(input.value);
+      const error = document.querySelector<HTMLElement>('[data-error]')!;
+      const preview = document.querySelector<HTMLElement>('[data-preview]')!;
+      error.textContent = parsed.isValid
+        ? ''
+        : m[parsed.errorCode as keyof typeof m] || m.invalid;
+      preview.textContent = parsed.isValid
+        ? `${m.host}: ${parsed.normalizedHostname} · ${m.root}: ${parsed.registrableDomain}`
+        : '';
+      for (const card of cards) {
+        const domain =
+          selectedScope() === 'root'
+            ? parsed.registrableDomain
+            : parsed.normalizedHostname;
+        const query = (card.dataset.template || '')
+          .replaceAll('{domain}', domain || 'example.com')
+          .replaceAll('{host}', parsed.normalizedHostname || 'example.com')
+          .replaceAll('{rootDomain}', parsed.registrableDomain || 'example.com')
+          .replaceAll('{year}', String(new Date().getFullYear()))
+          .replaceAll('{keyword}', 'keyword');
+        card.querySelector<HTMLElement>('[data-query]')!.textContent = query;
+        card.querySelector<HTMLButtonElement>('[data-open]')!.disabled = !(
+          parsed.isValid &&
+          document.querySelector<HTMLInputElement>('[data-consent]')!.checked
+        );
+      }
+    };
+    input.addEventListener('input', render);
+    document
+      .querySelectorAll('input[name=scope]')
+      .forEach((x) => x.addEventListener('change', render));
+    const consent = document.querySelector<HTMLInputElement>('[data-consent]')!;
+    consent.checked = state.acceptedUsagePolicy;
+    consent.addEventListener('change', () => {
+      state.acceptedUsagePolicy = consent.checked;
+      save();
+      render();
+    });
+    document
+      .querySelector('[data-paste]')!
+      .addEventListener('click', async () => {
+        try {
+          input.value = await navigator.clipboard.readText();
+          render();
+        } catch {
+          live.textContent = m.invalid;
+        }
+      });
+    document.querySelector('[data-clear]')!.addEventListener('click', () => {
+      input.value = '';
+      render();
+      input.focus();
+    });
+    const recent = () => {
+      const box = document.querySelector<HTMLElement>('[data-recents]')!;
+      box.textContent = state.recentDomains.length ? '' : '—';
+      for (const domain of state.recentDomains) {
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.textContent = domain;
+        b.addEventListener('click', () => {
+          input.value = domain;
+          render();
+        });
+        box.append(b);
+      }
+    };
+    recent();
+    document
+      .querySelector('[data-clear-history]')!
+      .addEventListener('click', () => {
+        state.recentDomains = [];
+        save();
+        recent();
+      });
+    for (const card of cards) {
+      const id = card.dataset.id!;
+      const fav = card.querySelector<HTMLButtonElement>('[data-favorite]')!;
+      const paint = () => {
+        const yes = state.favoriteDorkIds.includes(id);
+        fav.setAttribute('aria-pressed', String(yes));
+        fav.textContent = `${yes ? '★' : '☆'} ${m.favorite}`;
+      };
+      paint();
+      fav.addEventListener('click', () => {
+        state.favoriteDorkIds = state.favoriteDorkIds.includes(id)
+          ? state.favoriteDorkIds.filter((x) => x !== id)
+          : [...state.favoriteDorkIds, id];
+        save();
+        paint();
+      });
+      card.querySelector('[data-copy]')!.addEventListener('click', async () => {
+        const q =
+          card.querySelector<HTMLElement>('[data-query]')!.textContent || '';
+        try {
+          await navigator.clipboard.writeText(q);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = q;
+          document.body.append(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        live.textContent = m.copied;
+      });
+      card.querySelector('[data-open]')!.addEventListener('click', () => {
+        if (!parsed.isValid) return;
+        const q =
+          card.querySelector<HTMLElement>('[data-query]')!.textContent || '';
+        const engine = document.querySelector<HTMLSelectElement>(
+          '[data-engine]',
+        )!.value as keyof typeof searchEngines;
+        if (!(card.dataset.engines || '').split(',').includes(engine)) return;
+        state.recentDomains = [
+          parsed.normalizedHostname,
+          ...state.recentDomains.filter((x) => x !== parsed.normalizedHostname),
+        ].slice(0, 5);
+        save();
+        const opened = window.open(
+          searchEngines[engine].buildSearchUrl(q),
+          '_blank',
+          'noopener,noreferrer',
+        );
+        if (opened) opened.opener = null;
+      });
+    }
+    let category = 'all';
+    const filter = () => {
+      const term = document
+        .querySelector<HTMLInputElement>('[data-filter]')!
+        .value.toLocaleLowerCase(locale);
+      const risk =
+        document.querySelector<HTMLSelectElement>('[data-risk]')!.value;
+      let count = 0;
+      for (const c of cards) {
+        const show =
+          (category === 'all' || c.dataset.category === category) &&
+          (risk === 'all' || c.dataset.risk === risk) &&
+          (c.dataset.search || '').includes(term);
+        c.hidden = !show;
+        if (show) count++;
+      }
+      document.querySelector<HTMLElement>('[data-count]')!.textContent =
+        String(count);
+      document.querySelector<HTMLElement>('[data-empty]')!.hidden = count !== 0;
+    };
+    document.querySelectorAll<HTMLElement>('[data-category]').forEach((b) =>
+      b.addEventListener('click', () => {
+        category = b.dataset.category!;
+        document
+          .querySelectorAll('[data-category]')
+          .forEach((x) => x.classList.toggle('active', x === b));
+        filter();
+      }),
+    );
+    document.querySelector('[data-filter]')!.addEventListener('input', filter);
+    document.querySelector('[data-risk]')!.addEventListener('change', filter);
+    render();
+  </script>
+</BaseLayout>

@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Locale } from '../config/site';
+import type { PageId } from '../lib/routes';
+interface Props {
+  locale: Locale;
+  page: Exclude<PageId, 'home'>;
+}
+const { locale, page } = Astro.props;
+const content = {
+  tr: {
+    guide: [
+      'Google Dork nedir?',
+      'Google dorking, arama motorlarının indekslediği açık içeriği site:, inurl:, intitle:, intext:, filetype:, tırnak, eksi, OR, before: ve after: gibi operatörlerle daraltma yöntemidir. Tarama, exploit veya zafiyet doğrulaması değildir. İndeks eski olabilir ve sonuçlar yanlış pozitif içerebilir.',
+    ],
+    about: [
+      'KageDork hakkında',
+      'KageDork, girdiyi yalnızca tarayıcıda işleyen açık kaynaklı ve statik bir sorgu oluşturucudur. Hedef taramaz, sonuç çekmez, hesap veya analytics kullanmaz.',
+    ],
+    acceptable: [
+      'Kabul edilebilir kullanım',
+      'Yalnızca kendi sistemlerinizde, eğitim laboratuvarlarında, CTF ortamlarında veya açıkça kapsam içi bug bounty ve VDP hedeflerinde kullanın. İzinsiz erişim, brute force, hizmet kesintisi, kişisel veri toplama ve toplu indirme yasaktır.',
+    ],
+    privacy: [
+      'Gizlilik',
+      'Hesap oluşturulmaz. Domain girdisi KageDork sunucusuna gönderilmez. Tercihler ve en fazla beş son domain localStorage içinde cihazınızda tutulabilir ve arayüzden temizlenebilir. Ara düğmesine bastığınızda sorgu üçüncü taraf arama motoruna gider ve onun gizlilik politikası geçerli olur.',
+    ],
+    disclaimer: [
+      'Yasal uyarı',
+      'Araç bilgi ve araştırma amaçlıdır; hukuki danışmanlık veya zafiyet doğrulama sistemi değildir. İndeksli içerik üçüncü taraflara aittir, doğruluk garanti edilmez ve kullanıcı kendi eylemlerinden sorumludur.',
+    ],
+  },
+  en: {
+    guide: [
+      'What is Google Dorking?',
+      'Google dorking narrows publicly indexed content with operators such as site:, inurl:, intitle:, intext:, filetype:, quotes, minus, OR, before:, and after:. It is not scanning, exploitation, or vulnerability validation. Indexes may be stale and results may be false positives.',
+    ],
+    about: [
+      'About KageDork',
+      'KageDork is an open-source static query builder that processes input only in the browser. It does not scan targets, fetch results, create accounts, or use analytics.',
+    ],
+    acceptable: [
+      'Acceptable use',
+      'Use only on your own systems, training labs, CTFs, or explicitly in-scope bug bounty and VDP targets. Unauthorized access, brute force, disruption, personal-data collection, and bulk downloads are prohibited.',
+    ],
+    privacy: [
+      'Privacy',
+      'No account is created and domain input is not sent to a KageDork server. Preferences and up to five recent domains may stay in localStorage and can be cleared. Pressing Search sends the query to a third-party search engine under its privacy policy.',
+    ],
+    disclaimer: [
+      'Disclaimer',
+      'This tool is for information and research, not legal advice or vulnerability validation. Indexed content belongs to third parties, accuracy is not guaranteed, and users remain responsible for their actions.',
+    ],
+  },
+  mk: {
+    guide: [
+      'Што е Google Dorking?',
+      'Google dorking ја стеснува јавно индексираната содржина со оператори како site:, inurl:, intitle:, intext:, filetype:, наводници, минус, OR, before: и after:. Тоа не е скенирање, експлоатација или потврда на ранливост.',
+    ],
+    about: [
+      'За KageDork',
+      'KageDork е статички генератор со отворен код што го обработува внесот само во прелистувачот. Не скенира цели, не презема резултати, не создава сметки и нема analytics.',
+    ],
+    acceptable: [
+      'Прифатлива употреба',
+      'Користете само на сопствени системи, лаборатории, CTF или изречно дозволени bug bounty и VDP цели. Забранети се неовластен пристап, brute force, прекин на услуга, собирање лични податоци и масовно преземање.',
+    ],
+    privacy: [
+      'Приватност',
+      'Не се создава сметка и доменот не се испраќа до KageDork сервер. Поставките и најмногу пет последни домени може да останат во localStorage и може да се избришат. Со Search прашањето оди до пребарувач од трета страна.',
+    ],
+    disclaimer: [
+      'Ограничување на одговорност',
+      'Алатката е за информации и истражување, а не правен совет или потврда на ранливост. Индексираната содржина е од трети страни, точноста не е загарантирана и корисникот е одговорен за своите постапки.',
+    ],
+  },
+};
+const heading = content[locale][page][0]!;
+const intro = content[locale][page][1]!;
+---
+
+<BaseLayout locale={locale} page={page} title={heading}
+  ><article class="prose container">
+    <p class="eyebrow">KAGEDORK / {page.toUpperCase()}</p><h1>{heading}</h1><p>
+      {intro}
+    </p>{
+      page === 'guide' && (
+        <>
+          <>
+            <h2>
+              {locale === 'tr'
+                ? 'Dork ne değildir?'
+                : locale === 'mk'
+                  ? 'Што не е dork?'
+                  : 'What a dork is not'}
+            </h2>
+            <ul>
+              <>
+                <li>
+                  {locale === 'tr'
+                    ? 'Güvenlik açığı kanıtı veya yetkisiz test izni değildir.'
+                    : locale === 'mk'
+                      ? 'Не е доказ за ранливост или дозвола за неовластено тестирање.'
+                      : 'It is neither proof of a vulnerability nor permission for unauthorized testing.'}
+                </li>
+                <li>
+                  {locale === 'tr'
+                    ? 'Login atlatma, parola deneme veya otomatik exploit sistemi değildir.'
+                    : locale === 'mk'
+                      ? 'Не е систем за заобиколување на најава, лозинки или автоматска експлоатација.'
+                      : 'It is not a login bypass, password-guessing, or automated exploit system.'}
+                </li>
+              </>
+            </ul>
+            <h2>Execution After Redirect (EAR)</h2>
+            <p>
+              {locale === 'tr'
+                ? 'EAR, redirect yanıtından sonra uygulamanın hassas işlemi durdurmaması ihtimalidir. Redirect tek başına zafiyet kanıtlamaz; aday endpoint yalnızca açık yetkiyle ve minimum kanıt ilkesiyle manuel incelenmelidir. Open Redirect ise kullanıcıyı kontrol edilebilir harici konuma yönlendirme riskidir.'
+                : locale === 'mk'
+                  ? 'EAR е можност апликацијата да продолжи чувствителна операција по redirect одговор. Redirect сам по себе не докажува ранливост; кандидатот се проверува рачно само со јасно овластување и минимален доказ.'
+                  : 'EAR is the possibility that an application continues a sensitive operation after returning a redirect. A redirect alone proves nothing; candidate endpoints require explicitly authorized, minimal manual validation. Open Redirect concerns redirection to a controllable external destination.'}
+            </p>
+            <h2>
+              {locale === 'tr'
+                ? 'Profesyonel araştırma akışı'
+                : locale === 'mk'
+                  ? 'Професионален тек'
+                  : 'Professional workflow'}
+            </h2>
+            <ol>
+              <>
+                <li>Scope, safe harbor, and program policy</li>
+                <li>Low-risk indexed discovery</li>
+                <li>Manual review and false-positive checks</li>
+                <li>Data minimization and masked evidence</li>
+                <li>
+                  Responsible disclosure through security.txt or the official
+                  program
+                </li>
+              </>
+            </ol>
+            <h2>FAQ</h2>
+            <details>
+              <>
+                <summary>
+                  {locale === 'tr'
+                    ? 'KageDork hedefi tarıyor mu?'
+                    : locale === 'mk'
+                      ? 'Дали KageDork ја скенира целта?'
+                      : 'Does KageDork scan the target?'}
+                </summary>
+                <p>
+                  {locale === 'tr'
+                    ? 'Hayır. Yalnızca arama sorgusu üretir.'
+                    : locale === 'mk'
+                      ? 'Не. Создава само пребарувачко прашање.'
+                      : 'No. It only builds a search query.'}
+                </p>
+              </>
+            </details>
+            <details>
+              <>
+                <summary>
+                  {locale === 'tr'
+                    ? 'Admin paneli bulmak zafiyet midir?'
+                    : locale === 'mk'
+                      ? 'Дали admin панел е ранливост?'
+                      : 'Is finding an admin panel a vulnerability?'}
+                </summary>
+                <p>
+                  {locale === 'tr'
+                    ? 'Hayır; görünürlük tek başına zafiyet değildir.'
+                    : locale === 'mk'
+                      ? 'Не; видливоста сама по себе не е ранливост.'
+                      : 'No; visibility alone is not a vulnerability.'}
+                </p>
+              </>
+            </details>
+          </>
+        </>
+      )
+    }
+  </article></BaseLayout
+>

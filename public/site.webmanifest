@@ -1,0 +1,11 @@
+{
+  "name": "KageDork",
+  "short_name": "KageDork",
+  "start_url": "/kagedork/",
+  "display": "standalone",
+  "background_color": "#070a0d",
+  "theme_color": "#070a0d",
+  "icons": [
+    { "src": "/kagedork/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

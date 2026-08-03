@@ -1,0 +1,18 @@
+:root {
+  --color-bg: #070a0d;
+  --color-surface: #0d1318;
+  --color-surface-elevated: #131c23;
+  --color-border: #263640;
+  --color-text: #e7f1ef;
+  --color-text-muted: #9bb0ae;
+  --color-accent: #63f2a5;
+  --color-accent-secondary: #48d7e7;
+  --color-success: #63f2a5;
+  --color-warning: #ffc66d;
+  --color-danger: #ff758f;
+  --shadow-glow: 0 0 32px rgb(99 242 165 / 0.09);
+  --radius-sm: 0.35rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.2rem;
+  --container-width: 1180px;
+}
