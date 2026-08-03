@@ -306,6 +306,12 @@ main {
   text-wrap: balance;
 }
 
+html:lang(mk) .hero h1 {
+  max-width: 1040px;
+  font-size: clamp(2.25rem, 5.8vw, 4.65rem);
+  letter-spacing: -0.045em;
+}
+
 .hero p {
   max-width: 760px;
   margin: 0;
@@ -766,7 +772,7 @@ footer {
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .menu-toggle {
     display: block;
   }
@@ -901,6 +907,11 @@ footer {
     line-height: 1.04;
   }
 
+  html:lang(mk) .hero h1 {
+    font-size: clamp(1.95rem, 9.4vw, 2.8rem);
+    letter-spacing: -0.035em;
+  }
+
   .hero p {
     font-size: 0.96rem;
   }
@@ -1001,6 +1012,10 @@ footer {
   .eyebrow {
     font-size: 0.64rem;
     letter-spacing: 0.1em;
+  }
+
+  html:lang(mk) .hero h1 {
+    font-size: clamp(1.8rem, 9.1vw, 2.2rem);
   }
 
   .domain-row,
